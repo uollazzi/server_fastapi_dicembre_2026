@@ -1,0 +1,23 @@
+services:
+  db:
+    image: mariadb:latest # https://hub.docker.com/_/mariadb
+    environment:
+      - MARIADB_ROOT_PASSWORD=1234
+      - MARIADB_DATABASE=jarvis
+      - MARIADB_USER=jarvis
+      - MARIADB_PASSWORD=jarvis
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  adminer:
+    image: adminer:latest
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+
+volumes:
+  mariadb_data:
+  logs_data:
