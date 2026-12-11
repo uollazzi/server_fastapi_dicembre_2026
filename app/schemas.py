@@ -28,4 +28,4 @@ class RichiestaLLMResponse(BaseModel):
     risposta: str
     token_input: int
     token_output: int
-    token_totali: int
+    token_total: int

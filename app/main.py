@@ -9,6 +9,8 @@ from app.llm import chiedi_al_modello
 from app import schemas, models
 from app.auth import get_utente_dummy
 from app.database import get_db
+from app.utils import convert_richiesta_db_to_richiesta_json
+from sqlalchemy import select
 
 app = FastAPI(title="La mia bellissima applicazione Jarvis")
 
@@ -49,16 +51,22 @@ def crea_richiesta(
     db.refresh(richiesta)  # ricarica richisesta coi dati calcolati dal DB (id, data)
 
     # prepare risposta per il client
-    risposta_json_client = schemas.RichiestaLLMResponse(
-        id=richiesta.id,
-        data=richiesta.data,
-        utente_id=richiesta.utente_id,
-        modello=richiesta.modello,
-        prompt=richiesta.prompt,
-        risposta=richiesta.risposta,
-        token_input=richiesta.token_input,
-        token_output=richiesta.token_output,
-        token_totali=richiesta.token_total,
-    )
+    risposta_json_client = convert_richiesta_db_to_richiesta_json(richiesta)
 
     return risposta_json_client
+
+
+@app.get("/richieste", response_model=list[schemas.RichiestaLLMResponse])
+def elenco_richieste(
+    db: Session = Depends(get_db), utente: models.Utente = Depends(utente_attuale)
+):
+
+    # SELECT * FROM richieste_llm WHERE utente_id = 1
+    query = select(models.RichiestaLLM).where(
+        models.RichiestaLLM.utente_id == utente.id
+    )
+    richieste = db.scalars(query).all()
+
+    return [
+        convert_richiesta_db_to_richiesta_json(r) for r in richieste
+    ]  # list comprehension
