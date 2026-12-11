@@ -7,7 +7,7 @@ Attenzione a non confonderli con i modelli:
 """
 
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class RichiestaLLMRequest(BaseModel):
@@ -29,3 +29,38 @@ class RichiestaLLMResponse(BaseModel):
     token_input: int
     token_output: int
     token_total: int
+
+
+# ---------- Utenti e login ----------
+
+
+class UtenteCreate(BaseModel):
+    """Quello che il client invia con POST /register."""
+
+    username: str = Field(min_length=3, max_length=50)
+    password: str = Field(min_length=8)
+
+
+class UtenteRead(BaseModel):
+    """Quello che il server restituisce: MAI la password, nemmeno l'hash."""
+
+    id: int
+    username: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class Login(BaseModel):
+    """Quello che il client invia con POST /login.
+    Niente regole di lunghezza qui: al login controlliamo solo se username e password sono giusti.
+    """
+
+    username: str
+    password: str
+
+
+class Token(BaseModel):
+    """Risposta di POST /login. Nomi dei campi presi dallo standard OAuth2."""
+
+    access_token: str
+    token_type: str
