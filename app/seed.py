@@ -19,17 +19,17 @@ def inizializza_database():
     with SessionLocal() as db:
         if get_utente_dummy(db) is None:
             # alternativa 1
-            db.add(
-                models.Utente(
-                    username=USERNAME_DUMMY, password_hash=calcola_hash(PASSWORD_DUMMY)
-                )
-            )
+            # db.add(
+            #     models.Utente(
+            #         username=USERNAME_DUMMY, password_hash=calcola_hash(PASSWORD_DUMMY)
+            #     )
+            # )
 
             # alternativa 2
-            # nuovo_utente = models.Utente()
-            # nuovo_utente.username = USERNAME_DUMMY
-            # nuovo_utente.password_hash = calcola_hash(PASSWORD_DUMMY)
-            # db.add(nuovo_utente)
+            nuovo_utente = models.Utente()
+            nuovo_utente.username = USERNAME_DUMMY
+            nuovo_utente.password_hash = calcola_hash(PASSWORD_DUMMY)
+            db.add(nuovo_utente)
 
             db.commit()
 
