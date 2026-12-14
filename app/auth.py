@@ -16,7 +16,7 @@ from app.database import get_db
 # quindi sta nel file .env e non nel codice.
 SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"
-DURATA_TOKEN_MINUTI = 30
+DURATA_TOKEN_MINUTI = 30000000
 
 # algoritmo hash della password
 password_hash = PasswordHash.recommended()
