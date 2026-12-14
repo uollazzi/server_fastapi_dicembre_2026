@@ -6,3 +6,5 @@ python-dotenv
 pyjwt
 pwdlib[argon2]
 sqlacodegen
+langchain
+langchain-openai

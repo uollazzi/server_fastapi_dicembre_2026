@@ -17,6 +17,7 @@ from app.auth import (
 )
 from app.database import get_db
 from app.utils import convert_richiesta_db_to_richiesta_json
+from app.agente import chiedi_all_agente
 from sqlalchemy import select
 
 app = FastAPI(title="La mia bellissima applicazione Jarvis")
@@ -119,3 +120,25 @@ def elenco_richieste(
     return [
         convert_richiesta_db_to_richiesta_json(r) for r in richieste
     ]  # list comprehension
+
+
+@app.post("/agente", response_model=schemas.RichiestaLLMResponse)
+def chiedi_agente(
+    dati: schemas.RichiestaLLMRequest,
+    db: Session = Depends(get_db),
+    utente: models.Utente = Depends(utente_attuale),
+):
+    # recuperiamo la storia dal DB, gli ultimi 10 messagi in ordine cronologico
+    query = (
+        select(models.RichiestaLLM)
+        .where(models.RichiestaLLM.utente_id == utente.id)
+        .order_by(models.RichiestaLLM.data.desc())
+        .limit(10)
+    )
+    ultimi = db.scalars(query).all()
+    storia = list(reversed(ultimi))
+
+    try:
+        risposta = chiedi_all_agente(dati.prompt, dati.modello, storia)
+    except Exception as errore:
+        raise HTTPException(status_code=502, detail=f"Errore dall'LLM: {errore}")
