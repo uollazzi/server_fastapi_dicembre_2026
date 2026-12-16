@@ -31,6 +31,15 @@ class RichiestaLLMResponse(BaseModel):
     token_total: int
 
 
+class RispostaAgente(BaseModel):
+    """Quello che restituisce l'agente: il testo finale e i token usati in TUTTO il ciclo."""
+    testo: str
+    token_input: int
+    token_output: int
+    token_total: int
+
+
+
 # ---------- Utenti e login ----------
 
 

@@ -142,3 +142,20 @@ def chiedi_agente(
         risposta = chiedi_all_agente(dati.prompt, dati.modello, storia)
     except Exception as errore:
         raise HTTPException(status_code=502, detail=f"Errore dall'LLM: {errore}")
+
+    # salvataggio sul DB
+    richiesta = models.RichiestaLLM()
+    richiesta.utente_id = utente.id
+    richiesta.modello = dati.modello
+    richiesta.prompt = dati.prompt
+    richiesta.risposta = risposta.testo
+    richiesta.token_input = risposta.token_input
+    richiesta.token_output = risposta.token_output
+    richiesta.token_total = risposta.token_total
+
+    db.add(richiesta)  # prepara l'INSERT
+    db.commit()  # esegue INSERT sul DB
+    db.refresh(richiesta)  # ricarica richisesta coi dati calcolati dal DB (id, data)
+
+    return convert_richiesta_db_to_richiesta_json(richiesta)
+
