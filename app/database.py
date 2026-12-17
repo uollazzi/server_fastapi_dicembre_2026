@@ -9,7 +9,7 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if DATABASE_URL == None:
     raise Exception("Stringa di connessione non configurata")
 
-engine = create_engine(DATABASE_URL, echo=True)
+engine = create_engine(DATABASE_URL, echo=False)
 
 SessionLocal = sessionmaker(bind=engine)
 

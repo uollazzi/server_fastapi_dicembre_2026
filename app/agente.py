@@ -1,3 +1,4 @@
+from datetime import date
 import os
 
 from langchain.agents import create_agent
@@ -9,13 +10,32 @@ from langchain_tavily import TavilySearch
 
 from app import models
 from app import schemas
+from app.costanti import NOMI_GIORNI, NOMI_MESI
+from app.tools import meteo
 
 SYSTEM_PROMPT = (
     "Sei l'assistente di un negozio di abbigliamento e attrezzatura outdoor. "
     "Rispondi in italiano in modo breve."
-    "Se ti servono informazioni aggiornate (sentieri, rifugi, attrezzatura) usa la ricerca web "
+    "Se ti servono informazioni aggiornate (sentieri, rifugi, attrezzatura) usa SEMPRE la ricerca web"
+    "anche se nella conversazione c'è già una risposta."
     "e alla fine indica i link delle fonti che hai usato."
+    "Se l'utente chiede che tempo farà, o deve scegliere cosa mettersi per un'uscita, usa il tool meteo."
 )
+
+
+def data_di_oggi() -> str:
+    """La data di oggi scritta per esteso, es. "giovedì 17 dicembre 2026 (2026-12-17)".
+
+    Il modello NON sa che giorno è: conosce solo il periodo dei suoi dati di addestramento.
+    Senza la data, una domanda su "dicembre 2026" o su "questo fine settimana" gli sembra sul futuro
+    (o sul passato) e magari non cerca sul web. Mettiamo anche il formato AAAA-MM-GG, quello del meteo.
+    """
+    oggi = date.today()
+    nome_giorno = NOMI_GIORNI[oggi.weekday()]  # weekday(): 0 = lunedì
+    nome_mese = NOMI_MESI[
+        oggi.month - 1
+    ]  # month: 1 = gennaio, ma le liste partono da 0
+    return f"{nome_giorno} {oggi.day} {nome_mese} {oggi.year} ({oggi.isoformat()})"
 
 
 @wrap_tool_call
@@ -46,10 +66,13 @@ def crea_agente(modello: str):
         api_key=SecretStr(os.environ["AI_GATEWAY_API_KEY"]),
     )
 
-    ricerca_web = TavilySearch(max_result=3)
+    ricerca_web = TavilySearch(max_results=3)
 
     return create_agent(
-        llm, tools=[ricerca_web], system_prompt=SYSTEM_PROMPT, middleware=[log_dei_tool]
+        llm,
+        tools=[ricerca_web, meteo],
+        system_prompt=f"{SYSTEM_PROMPT} Oggi è {data_di_oggi()}",
+        middleware=[log_dei_tool],
     )
 
 
